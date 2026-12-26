@@ -2,7 +2,7 @@
    Pages: network first (saved copy when offline or slow), so updates show at once.
    Fonts and icons: cache first.
    Bump CACHE when shipping a new version so users get the fresh shell. */
-const CACHE = 'zarfan-v3-sama7';
+const CACHE = 'zarfan-v3-sama8';
 const SHELL = [
   './',
   './index.html',

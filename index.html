@@ -864,12 +864,21 @@ function keypad(el,onChange){const k=document.createElement('div');k.className='
  const disp=()=>{const v=el.dataset.v||'';el.innerHTML=v?`<span class="n">${v.replace(/\B(?=(\d{3})+(?!\d))/g,',').replace(/(\.\d*),/g,'$1')}</span>`:`<span class="phd">${el.dataset.ph||'0'}</span>`};
  k.insertAdjacentHTML('afterbegin',`<button type="button" class="kpp" data-p="1">📋 ${LANG==='en'?'Paste amount':'الصق مبلغ'}</button>`);
  const setV=v=>{el.dataset.v=v;delete el.dataset.fresh;el.classList.remove('fresh');disp();onChange&&onChange(v);el.dispatchEvent(new Event('nfchange',{bubbles:true}))};
- k.querySelector('.kpp').addEventListener('click',async e=>{e.stopPropagation();try{const t=await navigator.clipboard.readText();const v=parseAmt(t);if(v==null){toast(LANG==='en'?'No amount in what you copied':'ما لقيت مبلغ في المنسوخ');return}buzz(6);setV(v)}catch(err){toast(LANG==='en'?'Allow paste and try again':'اسمح باللصق وجرب مرة ثانية')}});
+ k.querySelector('.kpp').addEventListener('click',async e=>{e.stopPropagation();try{const t=await navigator.clipboard.readText();const v=parseAmt(t);if(v==null){toast(LANG==='en'?'No amount in what you copied':'ما لقيت مبلغ في المنسوخ');return}buzz(6);setV(v)}catch(err){toast(LANG==='en'?(matchMedia('(pointer:fine)').matches?'Press Ctrl+V to paste the amount':'Allow paste and try again'):(matchMedia('(pointer:fine)').matches?'اضغط Ctrl+V وينلصق المبلغ':'اسمح باللصق وجرب مرة ثانية'))}});
  k.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.p)return;buzz(5);let v=el.dataset.v||'';const x=b.dataset.k;if(el.dataset.fresh){delete el.dataset.fresh;el.classList.remove('fresh');if(x!=='⌫')v=''}
   if(x==='⌫')v=v.slice(0,-1);else if(x==='.'){if(!v.includes('.'))v=(v||'0')+'.'}else{if(v.includes('.')&&v.split('.')[1].length>=2)return;if(v==='0')v='';if(v.replace('.','').length>=9)return;v+=x}
   el.dataset.v=v;disp();onChange&&onChange(v);el.dispatchEvent(new Event('nfchange',{bubbles:true}))});
  let hold;k.addEventListener('pointerdown',e=>{if(e.target.closest('[data-k="⌫"]'))hold=setTimeout(()=>{el.dataset.v='';disp();onChange&&onChange('')},550)});k.addEventListener('pointerup',()=>clearTimeout(hold));k.addEventListener('pointerleave',()=>clearTimeout(hold));
- disp();return k}
+ k._set=setV;disp();return k}
+/* laptop: real keyboard and Ctrl+V go to the keypad that is showing */
+function livePad(){if($('intro'))return null;const a=document.activeElement;if(a&&a.classList&&a.classList.contains('nf')&&!a.classList.contains('on'))a.click();
+ const box=$('sheet').classList.contains('on')?$('sheet'):$('page').classList.contains('on')?$('page'):$('app');const L=[...box.querySelectorAll('.kp')].filter(k=>k.offsetParent);return L[L.length-1]||null}
+const typing=e=>{const t=e.target;return !!(t&&t.closest&&t.closest('input:not([type=checkbox]),textarea,select,[contenteditable=true]'))};
+document.addEventListener('paste',e=>{if(typing(e))return;const x=e.clipboardData&&e.clipboardData.getData('text');if(!x||/#[dz]=/.test(x))return;const k=livePad();if(!k)return;e.preventDefault();const v=parseAmt(x);if(v==null){toast(LANG==='en'?'No amount in what you copied':'ما لقيت مبلغ في المنسوخ');return}k._set(v)});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||typing(e))return;
+ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('nf')){e.preventDefault();e.target.click();return}
+ let x=e.key;const i='٠١٢٣٤٥٦٧٨٩'.indexOf(x);if(x.length===1&&i>=0)x=String(i);if(x===','||x==='٫')x='.';if(x==='Backspace')x='⌫';if(!/^([0-9.]|⌫)$/.test(x))return;
+ const k=livePad();if(!k)return;e.preventDefault();k.querySelector(`[data-k="${x}"]`).click()});
 const kv=el=>num(el.dataset.v||'');
 function nf(i,v,ph,st,w){v=String(v??'').trim();return `<div class="inp n nf"${i?` id="${i}"`:''}${w?` data-w="${w}"`:''} data-v="${v}" data-ph="${esc(ph)}" style="${st||''}" role="button" tabindex="0">${v?`<span class="n">${fmt(+v)}</span>`:`<span class="phd">${esc(ph)}</span>`}</div>`}
 function nfSet(el,v){el.dataset.v=String(v);el.innerHTML=`<span class="n">${fmt(+v)}</span>`}
