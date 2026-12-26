@@ -862,7 +862,7 @@ function nf(i,v,ph,st,w){v=String(v??'').trim();return `<div class="inp n nf"${i
 function nfSet(el,v){el.dataset.v=String(v);el.innerHTML=`<span class="n">${fmt(+v)}</span>`}
 document.addEventListener('click',async ev=>{if(ev.target.closest('#fSms')){try{const x=await navigator.clipboard.readText();if(!x||!x.trim()||/#[dz]=/.test(x)){toast(LANG==='en'?'Copy the bank SMS first':'انسخ رسالة البنك أول');return}close();smsGo(x)}catch(e){toast(LANG==='en'?'Allow paste and try again':'اسمح باللصق وجرب مرة ثانية')}return}const el=ev.target.closest('.nf');if(ev.target.closest('#mIntro')){intro();return}if(ev.target.closest('#calPay')){ics('pay');return}if(ev.target.closest('#calDay')){ics('day');return}if(!el)return;const root=el.closest('#pb,#sheet')||document;
  if(el.classList.contains('on'))return;root.querySelectorAll('.nfk').forEach(k=>k.remove());root.querySelectorAll('.nf.on').forEach(x=>x.classList.remove('on','fresh'));
- el.classList.add('on');el.dispatchEvent(new Event('nfopen'));if(el.dataset.v){el.dataset.fresh='1';el.classList.add('fresh')}const k=keypad(el);k.classList.add('nfk');if(el.closest('.wzit')&&$('wzK')){$('wzK').innerHTML='';$('wzK').appendChild(k)}else{const host=el.closest('.line,label,.iter')||el;host.after(k)}buzz(5);
+ el.classList.add('on');el.dispatchEvent(new Event('nfopen'));if(el.dataset.v){el.dataset.fresh='1';el.classList.add('fresh')}const k=keypad(el);k.classList.add('nfk');if(el.closest('.wzit')&&$('wzK')){$('wzK').innerHTML='';$('wzK').appendChild(k);const rw=el.closest('.iter');requestAnimationFrame(()=>rw.scrollIntoView({block:'nearest'}))}else{const host=el.closest('.line,label,.iter')||el;host.after(k)}buzz(5);
  setTimeout(()=>k.scrollIntoView({block:'nearest',behavior:'smooth'}),60)});
 /* ---------- welcome ---------- */
 function welcome(){let pd=27;const paint=()=>{const sal=kv($('wSal'));const p=$('wPrev');{const w=document.querySelector('.wel.one');if(w)w.classList.toggle('typing',sal>0)}if(!(sal>0)){p.innerHTML='';$('wGo').disabled=true;return}$('wGo').disabled=false;p.innerHTML=''};
@@ -1268,6 +1268,18 @@ body .env .mwrap{width:70px;height:75px;margin-left:-35px;top:-20px}
 /* round buttons never sit on the salary button */
 body .wrap.one .hero .cta,body .hero .cta{margin-top:46px}
 body .hero .big,body .wrap.one .hero .big{min-height:68px;align-items:center}
+/* setup page: the item boxes always keep their room; the rest folds while the keypad is open */
+.wel.wiz>*{flex:none}
+.wel.wiz .wzb{margin-top:0}
+.wel.wiz .wzit{min-height:0;max-height:none;overflow:visible;padding:3px}
+.wel.wiz:has(.wzit):has(#wzK .kp) .wzs p,.wel.wiz:has(.wzit):has(#wzK .kp) .wzh{display:none}
+.wel.wiz:has(.wzit):has(#wzK .kp) .wzi{margin-top:0}
+.wel.wiz:has(.wzit):has(#wzK .kp) .wzi .wzm{width:44px;height:48px}
+.wel.wiz:has(.wzit):has(#wzK .kp) .wzs{padding:8px 12px}
+.wel.wiz:has(.wzit):has(#wzK .kp) .wzc{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:5px;scrollbar-width:none}
+.wel.wiz:has(.wzit):has(#wzK .kp) .wzc .chip{flex:none}
+.wel.wiz:has(.wzit):has(#wzK .kp) .wzit{flex:0 1 auto;min-height:104px;max-height:156px;overflow-y:auto}
+.wel.wiz:has(.wzit):has(#wzK .kp) .wzr{margin:0}
 </style>
 <script>
 /* shrink the big number until all of it shows */
